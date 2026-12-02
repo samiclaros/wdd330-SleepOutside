@@ -1,7 +1,7 @@
 import { renderListWithTemplate } from "./utils.mjs";
 
 function productCardTemplate(product) {
-    return `<li class="product-card">
+  return `<li class="product-card">
     <a href="../product_pages/index.html?product=${product.Id}">
       <img src="${product.Images.PrimaryMedium}" alt="Image of ${product.Name}">
       <h3 class="card__brand">${product.Brand.Name}</h3>
@@ -16,6 +16,7 @@ export default class ProductList {
     this.category = category;
     this.dataSource = dataSource;
     this.listElement = listElement;
+    this.products = [];
   }
 
   async init() {
@@ -23,16 +24,51 @@ export default class ProductList {
     const list = await this.dataSource.getData(this.category);
 
     // Once I have the array, I call another function to draw the information
-    this.renderList(list);
+    this.setProducts(list);
+  }
+
+  setProducts(products) {
+    this.products = [...products];
+    this.renderList(this.products);
+  }
+
+  sortProducts(sortBy) {
+    const sortedProducts = [...this.products];
+
+    switch (sortBy) {
+      case "price-asc":
+        sortedProducts.sort(
+          (a, b) => Number(a.FinalPrice) - Number(b.FinalPrice),
+        );
+        break;
+
+      case "price-desc":
+        sortedProducts.sort(
+          (a, b) => Number(b.FinalPrice) - Number(a.FinalPrice),
+        );
+        break;
+
+      case "name-asc":
+        sortedProducts.sort((a, b) =>
+          a.NameWithoutBrand.localeCompare(b.NameWithoutBrand),
+        );
+        break;
+
+      case "name-desc":
+        sortedProducts.sort((a, b) =>
+          b.NameWithoutBrand.localeCompare(a.NameWithoutBrand),
+        );
+        break;
+
+      default:
+        break;
+    }
+
+    this.renderList(sortedProducts);
   }
 
   renderList(list) {
-    /* // I use .map() calling the new function productCardTemplate
-        const htmlStrings = list.map(productCardTemplate);
-
-        // Unify and set them in the DOM
-        this.listElement.innerHTML = htmlStrings.join(''); */
-
-    renderListWithTemplate(productCardTemplate, this.listElement, list);
+    renderListWithTemplate(productCardTemplate, this.listElement, list,  'afterbegin',
+    true);
   }
 }

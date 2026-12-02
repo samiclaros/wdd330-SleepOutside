@@ -13,17 +13,38 @@
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <ol class="breadcrumb__list">
         <li class="breadcrumb__item">
-          <a href="#" class="breadcrumb__link" data-breadcrumb="category">Category</a>
+          <a href="#" class="breadcrumb__link" data-breadcrumb="category"
+            >Category</a
+          >
         </li>
         <li class="breadcrumb__separator" aria-hidden="true">&#8250;</li>
-        <li class="breadcrumb__item breadcrumb__item--current" aria-current="page" data-breadcrumb="count">
+        <li
+          class="breadcrumb__item breadcrumb__item--current"
+          aria-current="page"
+          data-breadcrumb="count"
+        >
           (0 items)
         </li>
       </ol>
     </nav>
     <main class="divider">
       <section class="products">
-        <h2 class="products" id="category-title"></h2>
+        <div class="product-list-toolbar">
+          <h2 class="products" id="category-title"></h2>
+
+          <div class="product-sort">
+            <label for="product-sort">Sort by:</label>
+
+            <select id="product-sort" name="product-sort" disabled>
+              <option value="default">Default order</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="name-asc">Name: A to Z</option>
+              <option value="name-desc">Name: Z to A</option>
+            </select>
+          </div>
+        </div>
+
         <ul class="product-list"></ul>
       </section>
     </main>

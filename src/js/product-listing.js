@@ -9,9 +9,9 @@ const searchTerm = getParam('search');
 const dataSource = new ExternalServices();
 const listElement = document.querySelector('.product-list');
 
+const sortElement = document.getElementById('product-sort');
 
-// const productList = new ProductList(category, dataSource, listElement);
-// productList.init();
+let activeProductList = null;
 
 const personalizedTitle = document.getElementById('category-title');
 
@@ -33,13 +33,12 @@ async function initializeProducts() {
         return;
       }
 
-      const productList = new ProductList(
-        null,
-        dataSource,
-        listElement
-      );
+      const productList = new ProductList(null, dataSource, listElement);
 
-      productList.renderList(products);
+      productList.setProducts(products);
+
+      activeProductList = productList;
+      sortElement.disabled = false;
     } catch (error) {
       console.error('Product search failed:', error);
 
@@ -59,13 +58,11 @@ async function initializeProducts() {
     personalizedTitle.textContent = `Top Products: ${category.toUpperCase()}`;
 
     try {
-      const productList = new ProductList(
-        category,
-        dataSource,
-        listElement
-      );
+      const productList = new ProductList(category, dataSource, listElement);
 
       await productList.init();
+      activeProductList = productList;
+      sortElement.disabled = productList.products.length === 0;
       updateBreadcrumb({
         category,
         count: listElement.querySelectorAll('.product-card').length,
@@ -75,25 +72,30 @@ async function initializeProducts() {
       if (categoryLink) categoryLink.href = `index.html?category=${category}`;
     } catch (error) {
       console.error('Unable to load category products:', error);
-      listElement.innerHTML = '<li>Unable to load products. Please try again.</li>';
+      listElement.innerHTML =
+        '<li>Unable to load products. Please try again.</li>';
       updateBreadcrumb({ category, count: 0 });
     }
   } else {
     personalizedTitle.textContent = 'Products';
-    listElement.innerHTML = '<li>Select a category or search for products.</li>';
+    listElement.innerHTML =
+      '<li>Select a category or search for products.</li>';
     updateBreadcrumb({ category: null });
   }
 }
 
+// Handle product sorting
+sortElement.addEventListener('change', (event) => {
+  if (activeProductList) {
+    activeProductList.sortProducts(event.target.value);
+  }
+});
+
+
+
 // Week03 Team Activity, dynamic Header and Footer
 loadHeaderFooter();
 initializeProducts();
-
-
-
-
-
-
 
 
 
